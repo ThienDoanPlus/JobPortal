@@ -10,7 +10,6 @@ from apps.core.admin_site import admin_site
 from apps.payments.models import ServicePackage, Transaction
 from apps.payments.services import activate_transaction_atomic
 
-
 class TransactionInline(admin.TabularInline):
     model = Transaction
     extra = 0
