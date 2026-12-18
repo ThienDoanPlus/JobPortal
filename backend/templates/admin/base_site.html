@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('JobPortal Admin') }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+    <a href="{% url 'jobportal_admin:index' %}">{{ site_header|default:_('JobPortal — Quản Trị Hệ Thống') }}</a>
+    {% if user.is_staff %}
+      <a class="jp-nav-stats-link" href="{% url 'jobportal_admin:jobportal_stats' %}">
+        Thống kê &amp; Biểu đồ (Chart.js)
+      </a>
+    {% endif %}
+  </div>
+  {% if user.is_anonymous %}
+    {% include "admin/color_theme_toggle.html" %}
+  {% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

@@ -1,0 +1,256 @@
+/* Custom JobPortal Django Admin Styling (loaded via base_site.html & ModelAdmin.Media) */
+
+#header {
+  background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+  color: #ffffff;
+}
+
+#header a:link,
+#header a:visited {
+  color: #f8fafc;
+}
+
+#logout-form button {
+  background: #dc2626;
+  color: #ffffff !important;
+  border: none;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 6px;
+}
+
+#logout-form button:hover {
+  background: #b91c1c;
+}
+
+.jp-nav-stats-link {
+  display: inline-block;
+  margin-left: 16px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #0f766e;
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.jp-nav-stats-link:hover {
+  background: #115e59;
+}
+
+.jp-thumb-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #cbd5e1;
+}
+
+.jp-thumb-square {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #cbd5e1;
+}
+
+.jp-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.jp-badge-green {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.jp-badge-amber {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.jp-badge-red {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.jp-badge-blue {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.jp-badge-teal {
+  background: #ccfbf1;
+  color: #115e59;
+}
+
+.jp-badge-gray {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.jp-stars {
+  color: #d97706;
+  font-weight: 700;
+}
+
+.jp-muted {
+  color: #94a3b8;
+}
+
+/* KPI & Stats Panels */
+.jp-kpi-wrap,
+.jp-panel {
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: var(--body-bg, #ffffff);
+  border: 1px solid var(--hairline-color, #cbd5e1);
+}
+
+.jp-kpi-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.jp-kpi-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.jp-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jp-btn {
+  display: inline-block;
+  border: none;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+  background: #1e3a8a;
+  color: #ffffff !important;
+}
+
+.jp-btn.secondary {
+  background: #0f766e;
+}
+
+.jp-btn.xlsx {
+  background: #15803d;
+}
+
+.jp-btn.warn {
+  background: #b45309;
+}
+
+.jp-btn.back {
+  background: #475569;
+}
+
+.jp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.jp-kpi-card {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--darkened-bg, #f8fafc);
+  border: 1px solid var(--hairline-color, #cbd5e1);
+}
+
+.jp-kpi-label {
+  font-size: 12px;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.jp-kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.jp-kpi-value.revenue {
+  color: #0f766e;
+}
+
+.jp-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.jp-chart-box {
+  background: var(--body-bg, #ffffff);
+  border: 1px solid var(--hairline-color, #cbd5e1);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.jp-chart-box h3 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.jp-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.jp-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.jp-field input,
+.jp-field select {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  box-sizing: border-box;
+}
+
+table.jp-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+table.jp-table th,
+table.jp-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline-color, #e2e8f0);
+  text-align: left;
+}
+
+table.jp-table th {
+  background: var(--darkened-bg, #f1f5f9);
+  font-weight: 700;
+}
