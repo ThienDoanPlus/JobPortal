@@ -1,0 +1,31 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+.venv/
+venv/
+backend/media/
+backend/staticfiles/
+.pytest_cache/
+
+# Node / Expo Mobile
+node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Environment & OS
+.env
+.env.*
+!.env.example
+!mobile/.env.example
+.DS_Store
+*.log
+.idea/

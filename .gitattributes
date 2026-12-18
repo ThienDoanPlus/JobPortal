@@ -1,0 +1,29 @@
+# Enforce consistent LF line endings across macOS and Windows
+* text=auto eol=lf
+
+# Shell scripts and Docker files must ALWAYS use LF to run in Linux containers
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Source code & documentation
+*.py text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.env.example text eol=lf
+*.txt text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.ttf binary
+*.otf binary
