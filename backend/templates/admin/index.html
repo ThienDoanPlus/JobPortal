@@ -1,0 +1,47 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+{% if admin_kpis %}
+<div class="jp-kpi-wrap">
+  <div class="jp-kpi-header">
+    <h2>Tổng quan Hệ thống JobPortal</h2>
+    <div class="jp-btn-row">
+      <a class="jp-btn" href="{% url 'jobportal_admin:jobportal_stats' %}">
+        Thống kê Biểu đồ (Chart.js) &amp; Xuất CSV / Excel
+      </a>
+      {% if admin_kpis.pending_employers > 0 %}
+        <a class="jp-btn warn" href="/admin/accounts/employerprofile/?approval_status__exact=PENDING">
+          NTD chờ duyệt ({{ admin_kpis.pending_employers }})
+        </a>
+      {% endif %}
+      {% if admin_kpis.pending_cash_txns > 0 %}
+        <a class="jp-btn secondary" href="/admin/payments/transaction/?payment_method__exact=CASH&amp;status__exact=PENDING">
+          Tiền mặt chờ duyệt ({{ admin_kpis.pending_cash_txns }})
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="jp-kpi-grid">
+    <div class="jp-kpi-card">
+      <div class="jp-kpi-label">Tổng số tin đăng</div>
+      <div class="jp-kpi-value">{{ admin_kpis.total_jobs }}</div>
+    </div>
+    <div class="jp-kpi-card">
+      <div class="jp-kpi-label">Tổng số ứng viên</div>
+      <div class="jp-kpi-value">{{ admin_kpis.total_candidates }}</div>
+    </div>
+    <div class="jp-kpi-card">
+      <div class="jp-kpi-label">Nhà tuyển dụng đã duyệt</div>
+      <div class="jp-kpi-value">{{ admin_kpis.approved_employers }}</div>
+    </div>
+    <div class="jp-kpi-card">
+      <div class="jp-kpi-label">Tổng doanh thu (SUCCESS)</div>
+      <div class="jp-kpi-value revenue">{{ admin_kpis.total_revenue|floatformat:0 }} VNĐ</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{{ block.super }}
+{% endblock %}
