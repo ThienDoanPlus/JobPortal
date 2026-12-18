@@ -1,0 +1,185 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div class="jp-kpi-grid" style="margin-bottom: 20px;">
+  <div class="jp-kpi-card">
+    <div class="jp-kpi-label">Tổng số tin đăng</div>
+    <div class="jp-kpi-value">{{ report.kpis.total_jobs }}</div>
+  </div>
+  <div class="jp-kpi-card">
+    <div class="jp-kpi-label">Tổng số ứng viên</div>
+    <div class="jp-kpi-value">{{ report.kpis.total_candidates }}</div>
+  </div>
+  <div class="jp-kpi-card">
+    <div class="jp-kpi-label">Nhà tuyển dụng đã duyệt</div>
+    <div class="jp-kpi-value">{{ report.kpis.approved_employers }}</div>
+  </div>
+  <div class="jp-kpi-card">
+    <div class="jp-kpi-label">Tổng doanh thu (SUCCESS)</div>
+    <div class="jp-kpi-value revenue">{{ report.kpis.total_revenue|floatformat:0 }} VNĐ</div>
+  </div>
+</div>
+
+<div class="jp-panel">
+  <h2 style="margin-top: 0;">Bộ lọc Báo cáo Tùy biến (BR-43 / BR-44)</h2>
+  <form method="get" action="{% url 'jobportal_admin:jobportal_stats' %}">
+    <div class="jp-filter-grid">
+      <div class="jp-field">
+        <label for="id_from">Từ ngày</label>
+        <input id="id_from" type="date" name="from" value="{{ report.filters.from_date|default:'' }}">
+      </div>
+      <div class="jp-field">
+        <label for="id_to">Đến ngày</label>
+        <input id="id_to" type="date" name="to" value="{{ report.filters.to_date|default:'' }}">
+      </div>
+      <div class="jp-field">
+        <label for="id_group_by">Chu kỳ gom nhóm</label>
+        <select id="id_group_by" name="group_by">
+          <option value="MONTH" {% if report.filters.group_by == 'MONTH' %}selected{% endif %}>Theo Tháng</option>
+          <option value="QUARTER" {% if report.filters.group_by == 'QUARTER' %}selected{% endif %}>Theo Quý</option>
+          <option value="YEAR" {% if report.filters.group_by == 'YEAR' %}selected{% endif %}>Theo Năm</option>
+        </select>
+      </div>
+      <div class="jp-field">
+        <label for="id_metric">Chỉ số phân tích</label>
+        <select id="id_metric" name="metric">
+          <option value="REVENUE" {% if report.filters.metric == 'REVENUE' %}selected{% endif %}>Doanh thu (VNĐ)</option>
+          <option value="JOBS" {% if report.filters.metric == 'JOBS' %}selected{% endif %}>Số tin tuyển dụng</option>
+          <option value="CANDIDATES" {% if report.filters.metric == 'CANDIDATES' %}selected{% endif %}>Số lượng ứng viên</option>
+        </select>
+      </div>
+      <div class="jp-field">
+        <label for="id_category">Ngành nghề (cho Tin đăng)</label>
+        <select id="id_category" name="category_id">
+          <option value="">-- Tất cả ngành nghề --</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if report.filters.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="jp-field">
+        <label for="id_payment_method">Phương thức (cho Doanh thu)</label>
+        <select id="id_payment_method" name="payment_method">
+          <option value="">-- Tất cả phương thức --</option>
+          {% for code, label in payment_methods %}
+            <option value="{{ code }}" {% if report.filters.payment_method == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="jp-btn-row" style="margin-top: 16px;">
+      <button type="submit" class="jp-btn">Lọc báo cáo</button>
+      <button type="submit" name="export" value="csv" class="jp-btn secondary">Xuất CSV (.csv)</button>
+      <button type="submit" name="export" value="xlsx" class="jp-btn xlsx">Xuất Excel (.xlsx)</button>
+      <a href="{% url 'jobportal_admin:index' %}" class="jp-btn back">Quay lại Trang chủ Admin</a>
+    </div>
+  </form>
+</div>
+
+<!-- Interactive Chart.js Visualizations -->
+<div class="jp-chart-grid">
+  <div class="jp-chart-box">
+    <h3>Biểu đồ {{ report.filters.metric }} theo {{ report.filters.group_by }}</h3>
+    <canvas id="seriesChart" height="220"></canvas>
+  </div>
+  <div class="jp-chart-box">
+    <h3>Tin tuyển dụng theo Ngành nghề</h3>
+    <canvas id="categoryChart" height="220"></canvas>
+  </div>
+  <div class="jp-chart-box">
+    <h3>Doanh thu (SUCCESS) theo Phương thức thanh toán</h3>
+    <canvas id="methodChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="jp-panel">
+  <h2 style="margin-top: 0;">
+    Bảng số liệu chi tiết: {{ report.filters.metric }} ({{ report.filters.group_by }}) — Tổng:
+    {% if report.filters.metric == 'REVENUE' %}
+      {{ report.series_total|floatformat:0 }} VNĐ
+    {% else %}
+      {{ report.series_total }}
+    {% endif %}
+  </h2>
+
+  {% if report.series %}
+  <table class="jp-table">
+    <thead>
+      <tr>
+        <th>Kỳ thời gian</th>
+        <th>Giá trị</th>
+        <th>Số bản ghi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in report.series %}
+      <tr>
+        <td><strong>{{ row.bucket }}</strong></td>
+        <td>
+          {% if report.filters.metric == 'REVENUE' %}
+            {{ row.value|floatformat:0 }} VNĐ
+          {% else %}
+            {{ row.value }}
+          {% endif %}
+        </td>
+        <td>{{ row.count }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="jp-muted">Chưa có dữ liệu phát sinh trong khoảng thời gian đã chọn.</p>
+  {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    var data = {{ chart_payload_json|safe }};
+    var palette = ['#1e3a8a', '#0f766e', '#b45309', '#7c3aed', '#dc2626', '#2563eb'];
+
+    if (typeof Chart === 'undefined') return;
+
+    new Chart(document.getElementById('seriesChart'), {
+      type: 'bar',
+      data: {
+        labels: data.seriesLabels.length ? data.seriesLabels : ['Chưa có dữ liệu'],
+        datasets: [{
+          label: data.metric,
+          data: data.seriesValues.length ? data.seriesValues : [0],
+          backgroundColor: '#1e3a8a',
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById('categoryChart'), {
+      type: 'doughnut',
+      data: {
+        labels: data.categoryLabels.length ? data.categoryLabels : ['Chưa có ngành nghề'],
+        datasets: [{
+          data: data.categoryValues.length ? data.categoryValues : [1],
+          backgroundColor: palette
+        }]
+      },
+      options: { responsive: true }
+    });
+
+    new Chart(document.getElementById('methodChart'), {
+      type: 'bar',
+      data: {
+        labels: data.methodLabels.length ? data.methodLabels : ['Chưa có giao dịch'],
+        datasets: [{
+          label: 'VNĐ',
+          data: data.methodValues.length ? data.methodValues : [0],
+          backgroundColor: '#0f766e',
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+  })();
+</script>
+{% endblock %}
