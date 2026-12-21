@@ -1,0 +1,90 @@
+services:
+  - type: web
+    name: jobportal-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health/
+    autoDeploy: true
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: jobportal.settings.production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: CORS_ALLOW_ALL_ORIGINS
+        value: "True"
+      - key: GUNICORN_WORKERS
+        value: "2"
+      - key: DB_CONN_MAX_AGE
+        value: "60"
+      - key: DB_SSL_REQUIRED
+        value: "False"
+      # Enzonic MySQL Database credentials (set in Render Dashboard)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # OAuth2 Client
+      - key: OAUTH2_CLIENT_ID
+        value: jobportal-mobile-client
+      - key: OAUTH2_CLIENT_SECRET
+        sync: false
+      - key: OAUTH2_ACCESS_TOKEN_EXPIRE_SECONDS
+        value: "7200"
+      - key: OAUTH2_REFRESH_TOKEN_EXPIRE_SECONDS
+        value: "604800"
+      # Initial Django Admin Superuser
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@jobportal.vn
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # Cloudinary Storage
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      # Payment Sandbox & Webhook
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: MOMO_PARTNER_CODE
+        sync: false
+      - key: MOMO_ACCESS_KEY
+        sync: false
+      - key: MOMO_SECRET_KEY
+        sync: false
+      - key: MOMO_ENDPOINT
+        value: https://test-payment.momo.vn/v2/gateway/api/create
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: PAYPAL_MODE
+        value: sandbox
+      - key: ZALOPAY_APP_ID
+        sync: false
+      - key: ZALOPAY_KEY1
+        sync: false
+      - key: ZALOPAY_KEY2
+        sync: false

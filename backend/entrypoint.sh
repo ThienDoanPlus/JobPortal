@@ -4,17 +4,24 @@ set -e
 echo "Waiting for MySQL at ${DB_HOST:-db}:${DB_PORT:-3306}..."
 python -c "
 import os, socket, time
-host = os.environ.get('DB_HOST', 'db')
-port = int(os.environ.get('DB_PORT', '3306'))
+from urllib.parse import urlparse
+db_url = os.environ.get('DATABASE_URL', '').strip()
+if db_url and db_url.startswith(('mysql://', 'mysql2://', 'mariadb://')):
+    parsed = urlparse(db_url)
+    host = parsed.hostname or 'db'
+    port = int(parsed.port or 3306)
+else:
+    host = os.environ.get('DB_HOST', 'db')
+    port = int(os.environ.get('DB_PORT', '3306'))
 for i in range(30):
     try:
-        with socket.create_connection((host, port), timeout=2):
-            print('MySQL TCP port is ready!')
+        with socket.create_connection((host, port), timeout=3):
+            print(f'MySQL TCP port ready at {host}:{port}!')
             break
     except OSError:
         time.sleep(2)
 else:
-    raise SystemExit('Timed out waiting for MySQL')
+    raise SystemExit(f'Timed out waiting for MySQL at {host}:{port}')
 "
 
 echo "Applying database migrations..."
@@ -43,5 +50,5 @@ else:
 "
 fi
 
-echo "Starting JobPortal Backend API..."
-exec gunicorn jobportal.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60
+echo "Starting JobPortal Backend API on port ${PORT:-8000}..."
+exec gunicorn jobportal.wsgi:application --bind "0.0.0.0:${PORT:-8000}" --workers "${GUNICORN_WORKERS:-2}" --timeout 60
