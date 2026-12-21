@@ -1,22 +1,38 @@
-"""
-URL configuration for jobportal project.
+from django.conf import settings
+from django.conf.urls.static import static
+from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-from django.contrib import admin
-from django.urls import path
+from apps.accounts.views import CustomOAuthRevokeView, CustomOAuthTokenView
+from apps.core.admin_site import admin_site
+from apps.core.views import health_check
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    # Health Check (Render & UptimeRobot Keep-Alive)
+    path('', health_check, name='root_health_check'),
+    path('api/health/', health_check, name='api_health_check'),
+
+    # Custom Django AdminSite (Web - Dual Admin Model + /admin/stats/ & /admin/reports/)
+    path('admin/', admin_site.urls),
+
+    # CKEditor Image Upload Endpoint
+    path('ckeditor/', include('ckeditor_uploader.urls')),
+
+    # OAuth2 Endpoints (django-oauth-toolkit + custom role/approval_status enrichment)
+    path('o/token/', CustomOAuthTokenView.as_view(), name='oauth2_token'),
+    path('o/revoke_token/', CustomOAuthRevokeView.as_view(), name='oauth2_revoke_token'),
+    path('o/', include('oauth2_provider.urls', namespace='oauth2_provider')),
+
+    # OpenAPI / Swagger Docs
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+
+    # REST API Modules
+    path('api/', include('apps.accounts.urls')),
+    path('api/', include('apps.jobs.urls')),
+    path('api/', include('apps.payments.urls')),
+    path('api/', include('apps.analytics.urls')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
