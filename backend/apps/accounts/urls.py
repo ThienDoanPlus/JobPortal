@@ -5,6 +5,7 @@ from apps.accounts.views import (
     AdminEmployerVerifyView,
     AdminUserListView,
     AdminUserToggleActiveView,
+    FirebaseTokenView,
     MeView,
     RegisterView,
 )
@@ -12,6 +13,7 @@ from apps.accounts.views import (
 urlpatterns = [
     path('auth/register/', RegisterView.as_view(), name='auth_register'),
     path('auth/me/', MeView.as_view(), name='auth_me'),
+    path('auth/firebase-token/', FirebaseTokenView.as_view(), name='auth_firebase_token'),
     path('admin/employers/', AdminEmployerListView.as_view(), name='admin_employer_list'),
     path('admin/employers/<int:pk>/verify/', AdminEmployerVerifyView.as_view(), name='admin_employer_verify'),
     path('admin/users/', AdminUserListView.as_view(), name='admin_user_list'),

@@ -7,6 +7,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.firebase_service import (
+    push_user_notification,
+    sync_admin_counters,
+    sync_payment_status,
+)
 from apps.core.permissions import IsAdminRole, IsCandidateOrApprovedEmployer
 from apps.payments.adapters import get_payment_adapter, verify_webhook_signature
 from apps.payments.models import ServicePackage, Transaction
@@ -110,6 +115,10 @@ class PaymentCreateView(APIView):
         adapter = get_payment_adapter(payment_method)
         init_result = adapter.create_payment(txn)
 
+        sync_payment_status(txn)
+        if payment_method == Transaction.PaymentMethod.CASH:
+            sync_admin_counters()
+
         return Response(
             {
                 'transaction': TransactionSerializer(txn).data,
@@ -183,6 +192,14 @@ class PaymentWebhookView(APIView):
                 txn.gateway_trans_id = gateway_trans_id or txn.gateway_trans_id
                 txn.gateway_raw_response = payload
                 txn.save(update_fields=['status', 'gateway_trans_id', 'gateway_raw_response', 'updated_at'])
+                sync_payment_status(txn)
+                push_user_notification(
+                    user_id=txn.user_id,
+                    notif_type='PAYMENT_UPDATED',
+                    title=f'Giao dịch {txn.status}',
+                    body=f'Đơn hàng {txn.transaction_code} không thành công ({txn.status}). Gói dịch vụ chưa được kích hoạt.',
+                    data={'transaction_code': txn.transaction_code, 'status': txn.status},
+                )
             return Response(
                 {
                     'detail': f'Giao dịch được ghi nhận trạng thái {txn.status}. Không kích hoạt gói dịch vụ.',

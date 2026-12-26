@@ -7,6 +7,7 @@ from apps.jobs.views import (
     AdminJobListView,
     AdminJobModerateView,
     AdminLocationViewSet,
+    ApplicationChatRoomView,
     CandidateApplicationListView,
     EmployerApplicationEvaluateView,
     EmployerJobApplicationsView,
@@ -41,5 +42,6 @@ urlpatterns = [
     path('admin/jobs/', AdminJobListView.as_view(), name='admin_job_list'),
     path('admin/jobs/<int:pk>/moderate/', AdminJobModerateView.as_view(), name='admin_job_moderate'),
     path('admin/applications/', AdminApplicationMonitorListView.as_view(), name='admin_application_monitor'),
+    path('chat/applications/<int:pk>/room/', ApplicationChatRoomView.as_view(), name='application_chat_room'),
     path('', include(router.urls)),
 ]
