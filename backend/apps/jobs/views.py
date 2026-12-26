@@ -5,10 +5,11 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status, viewsets
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.firebase_service import ensure_chat_room, push_user_notification
 from apps.core.pagination import StandardJobPagination
 from apps.core.permissions import IsAdminRole, IsApprovedEmployer, IsCandidateRole
 from apps.jobs.models import Application, Category, Job, Location
@@ -311,8 +312,18 @@ class JobApplyView(APIView):
         serializer.is_valid(raise_exception=True)
         application = serializer.save()
         application = Application.objects.select_related(
-            'job', 'job__employer', 'candidate', 'candidate__user'
+            'job', 'job__employer', 'job__employer__user', 'candidate', 'candidate__user'
         ).get(pk=application.pk)
+
+        # Realtime Notification -> Employer when new candidate applies
+        cand_name = application.candidate.user.full_name or application.candidate.user.username
+        push_user_notification(
+            user_id=application.job.employer.user_id,
+            notif_type='NEW_APPLICATION',
+            title='Có ứng viên mới nộp hồ sơ',
+            body=f'{cand_name} vừa ứng tuyển vào vị trí "{application.job.title}".',
+            data={'job_id': application.job_id, 'application_id': application.id},
+        )
         return Response(ApplicationSerializer(application).data, status=status.HTTP_201_CREATED)
 
 
@@ -377,7 +388,57 @@ class EmployerApplicationEvaluateView(APIView):
         serializer = ApplicationEvaluateSerializer(application, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+
+        # Realtime Notification -> Candidate when Employer evaluates or updates status
+        status_labels = {
+            'PENDING': 'Mới nộp',
+            'REVIEWING': 'Đang xem xét',
+            'INTERVIEW': 'Mời phỏng vấn',
+            'OFFERED': 'Trúng tuyển',
+            'REJECTED': 'Chưa phù hợp',
+        }
+        status_text = status_labels.get(application.status, application.status)
+        score_text = f' · Đánh giá {application.rating_score}/5★' if application.rating_score else ''
+        push_user_notification(
+            user_id=application.candidate.user_id,
+            notif_type='APPLICATION_UPDATED',
+            title=f'Cập nhật hồ sơ: {status_text}',
+            body=f'{application.job.employer.company_name} đã cập nhật hồ sơ "{application.job.title}" sang {status_text}{score_text}.',
+            data={
+                'job_id': application.job_id,
+                'application_id': application.id,
+                'status': application.status,
+            },
+        )
         return Response(ApplicationSerializer(application).data)
+
+
+class ApplicationChatRoomView(APIView):
+    """
+    POST /api/chat/applications/<pk>/room/
+    Xác thực phân quyền RBAC (chỉ Ứng viên nộp hồ sơ hoặc NTD chủ tin tuyển dụng)
+    và khởi tạo/trả thông tin phòng Chat 1-1 trên Firestore (chats/{application_id}).
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        application = get_object_or_404(
+            Application.objects.select_related(
+                'job', 'job__employer', 'job__employer__user', 'candidate', 'candidate__user'
+            ),
+            pk=pk,
+        )
+        user_id = request.user.id
+        is_candidate_owner = application.candidate.user_id == user_id
+        is_employer_owner = application.job.employer.user_id == user_id
+        if not (is_candidate_owner or is_employer_owner):
+            return Response(
+                {'detail': 'Bạn không có quyền truy cập phòng chat của hồ sơ ứng tuyển này.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        room = ensure_chat_room(application)
+        return Response(room, status=status.HTTP_200_OK)
 
 
 # --- Admin Job Moderation & Applications Monitor (US-05 / BR-14..15) ---

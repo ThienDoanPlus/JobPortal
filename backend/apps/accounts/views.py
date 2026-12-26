@@ -21,6 +21,12 @@ from apps.accounts.serializers import (
     RegisterSerializer,
     UserSerializer,
 )
+from apps.core.firebase_service import (
+    create_firebase_custom_token,
+    is_firebase_enabled,
+    push_user_notification,
+    sync_admin_counters,
+)
 from apps.core.permissions import IsAdminRole
 
 
@@ -98,7 +104,29 @@ class RegisterView(APIView):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+        if user.role == User.Role.EMPLOYER:
+            sync_admin_counters()
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+
+
+class FirebaseTokenView(APIView):
+    """
+    GET /api/auth/firebase-token/
+    Cấp Firebase Custom Auth Token cho User đã chứng thực OAuth2 để kết nối Firestore realtime an toàn.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        enabled = is_firebase_enabled()
+        custom_token = create_firebase_custom_token(request.user) if enabled else None
+        return Response(
+            {
+                'enabled': bool(enabled and custom_token),
+                'uid': str(request.user.id),
+                'role': request.user.role,
+                'custom_token': custom_token,
+            }
+        )
 
 
 class MeView(APIView):
@@ -120,6 +148,8 @@ class MeView(APIView):
             User.objects.select_related('candidate_profile', 'employer_profile')
             .get(pk=user.pk)
         )
+        if user.role == User.Role.EMPLOYER and serializer.validated_data.get('resubmit'):
+            sync_admin_counters()
         return Response(UserSerializer(user).data)
 
 
@@ -151,6 +181,25 @@ class AdminEmployerVerifyView(APIView):
         else:
             employer.rejection_reason = ''
         employer.save()
+
+        # Realtime Notification -> Employer + update Admin badge counters
+        if new_status == EmployerProfile.ApprovalStatus.APPROVED:
+            push_user_notification(
+                user_id=employer.user_id,
+                notif_type='EMPLOYER_VERIFIED',
+                title='Hồ sơ doanh nghiệp đã được phê duyệt!',
+                body=f'Chúc mừng {employer.company_name}! Tài khoản đã mở khóa chức năng đăng tin tuyển dụng.',
+                data={'approval_status': 'APPROVED'},
+            )
+        else:
+            push_user_notification(
+                user_id=employer.user_id,
+                notif_type='EMPLOYER_VERIFIED',
+                title='Hồ sơ doanh nghiệp bị từ chối',
+                body=f'Lý do: {employer.rejection_reason}. Vui lòng cập nhật hồ sơ để gửi duyệt lại.',
+                data={'approval_status': 'REJECTED', 'rejection_reason': employer.rejection_reason},
+            )
+        sync_admin_counters()
 
         return Response(EmployerProfileSerializer(employer).data)
 
