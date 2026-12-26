@@ -1,12 +1,15 @@
 import json
+
 from django.contrib import admin
 from django.db.models import Count, Sum
 from django.template.response import TemplateResponse
 from django.urls import path
+
 from apps.analytics.exporters import export_report_to_csv, export_report_to_xlsx
 from apps.analytics.services import build_admin_custom_report
 from apps.jobs.models import Category, Job
 from apps.payments.models import Transaction
+
 
 class JobPortalAdminSite(admin.AdminSite):
     """

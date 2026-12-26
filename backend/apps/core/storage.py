@@ -1,6 +1,8 @@
-import os
 import uuid
 from pathlib import Path
+
+import cloudinary
+import cloudinary.uploader
 from django.conf import settings
 from rest_framework.exceptions import ValidationError
 
@@ -67,9 +69,6 @@ def upload_media_file(file_obj, folder: str, is_cv: bool = False) -> str:
         validate_image_file(file_obj, 'Logo doanh nghiệp' if folder == 'logos' else 'Ảnh đại diện')
 
     if _is_cloudinary_configured():
-        import cloudinary
-        import cloudinary.uploader
-
         cloudinary.config(
             cloud_name=settings.CLOUDINARY_CLOUD_NAME,
             api_key=settings.CLOUDINARY_API_KEY,
