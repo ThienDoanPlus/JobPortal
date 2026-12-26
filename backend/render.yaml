@@ -61,6 +61,9 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      # Firebase Admin SDK (Realtime Chat, Notifications, Payment Sync, Admin Badges)
+      - key: FIREBASE_CREDENTIALS_JSON
+        sync: false
       # Payment Sandbox & Webhook
       - key: PAYMENT_WEBHOOK_SECRET
         generateValue: true

@@ -4,6 +4,11 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.accounts.models import CandidateProfile
+from apps.core.firebase_service import (
+    push_user_notification,
+    sync_admin_counters,
+    sync_payment_status,
+)
 from apps.jobs.models import Job
 from apps.payments.models import ServicePackage, Transaction
 
@@ -60,5 +65,18 @@ def activate_transaction_atomic(
             cp.is_priority = True
             cp.priority_until = activated_until
             cp.save(update_fields=['is_priority', 'priority_until'])
+
+    def _notify_after_commit():
+        sync_payment_status(txn, activated_until=activated_until)
+        push_user_notification(
+            user_id=txn.user_id,
+            notif_type='PAYMENT_UPDATED',
+            title='Thanh toán thành công & đã kích hoạt gói!',
+            body=f'Đơn hàng {txn.transaction_code} ({txn.package.name}) đã hoàn tất.',
+            data={'transaction_code': txn.transaction_code, 'status': 'SUCCESS'},
+        )
+        sync_admin_counters()
+
+    db_transaction.on_commit(_notify_after_commit)
 
     return txn, activated_until
