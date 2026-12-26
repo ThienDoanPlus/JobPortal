@@ -1,4 +1,5 @@
-import re
+from django.contrib.auth.password_validation import validate_password as django_validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
@@ -88,6 +89,7 @@ class RegisterSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True, min_length=8)
+    confirm_password = serializers.CharField(write_only=True, required=True)
     role = serializers.ChoiceField(choices=[User.Role.CANDIDATE, User.Role.EMPLOYER])
     full_name = serializers.CharField(max_length=150)
     phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default='')
@@ -116,13 +118,25 @@ class RegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError('Email đã được đăng ký trong hệ thống.')
         return cleaned
 
-    def validate_password(self, value):
-        # BR-01: Tối thiểu 8 ký tự, gồm cả chữ và số
-        if len(value) < 8 or not re.search(r'[A-Za-z]', value) or not re.search(r'\d', value):
-            raise serializers.ValidationError('Mật khẩu phải tối thiểu 8 ký tự, bao gồm cả chữ và số.')
-        return value
-
     def validate(self, attrs):
+        password = attrs.get('password', '')
+        confirm_password = attrs.get('confirm_password', '')
+
+        # 1. Xác nhận nhập lại mật khẩu
+        if password != confirm_password:
+            raise serializers.ValidationError({'confirm_password': 'Mật khẩu nhập lại không khớp.'})
+
+        # 2. Kiểm tra chuẩn bảo mật mật khẩu (OWASP + Django AUTH_PASSWORD_VALIDATORS)
+        temp_user = User(
+            username=attrs.get('username', ''),
+            email=attrs.get('email', ''),
+            full_name=attrs.get('full_name', ''),
+        )
+        try:
+            django_validate_password(password, user=temp_user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({'password': list(exc.messages)})
+
         role = attrs['role']
         if role == User.Role.CANDIDATE:
             avatar = attrs.get('avatar')
