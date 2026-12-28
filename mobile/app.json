@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "JobPortal Mobile",
+    "slug": "jobportal-mobile",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#1E3A8A"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1E3A8A"
+      }
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
